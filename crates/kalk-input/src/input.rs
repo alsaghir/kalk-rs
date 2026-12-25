@@ -112,7 +112,8 @@ impl Input {
     }
 
     /// Accepts the live result, which then replaces the text. If there is no
-    /// result, [`error`](Self::error) says why.
+    /// result, [`error`](Self::error) says why and the cursor moves to where
+    /// the mistake can be fixed.
     pub fn equals(&mut self) {
         if self.text.is_empty() {
             return;
@@ -120,7 +121,7 @@ impl Input {
         let expression = self.finished();
         if self.is_operand(expression) {
             if expression.len() < self.text.len() {
-                self.error = Some(Error::Incomplete);
+                self.fail(Error::Incomplete);
             }
             return;
         }
@@ -134,8 +135,18 @@ impl Input {
                 });
                 self.error = None;
             }
-            Err(error) => self.error = Some(error),
+            Err(error) => self.fail(error),
         }
+    }
+
+    fn fail(&mut self, error: Error) {
+        match error {
+            // After the character, so that backspace removes it.
+            Error::Unexpected { position, .. } => self.set_cursor(position + 1),
+            Error::Incomplete => self.cursor = self.length(),
+            _ => {}
+        }
+        self.error = Some(error);
     }
 
     fn length(&self) -> usize {

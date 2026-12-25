@@ -134,6 +134,24 @@ fn error_position_counts_from_the_start_after_continuing() {
 }
 
 #[test]
+fn cursor_moves_to_the_mistake() {
+    // The cursor starts at 1, so an unmoved cursor stays there.
+    for (keys, expected) in [("12+x+3", 4), ("12+", 3), ("12+√", 4), ("12÷0", 1)] {
+        let mut input = typed(keys);
+        input.set_cursor(1);
+        input.equals();
+        assert_eq!(input.cursor(), expected, "{keys}");
+    }
+}
+
+#[test]
+fn backspace_removes_an_unexpected_character() {
+    let mut input = typed("5+3=+x+1=");
+    input.backspace();
+    assert_eq!(input.text(), "8++1");
+}
+
+#[test]
 fn equals_does_nothing_without_a_calculation() {
     for (keys, text) in [("", ""), ("5", "5"), ("5+3=", "8")] {
         let mut input = typed(keys);
