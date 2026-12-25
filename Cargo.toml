@@ -13,6 +13,7 @@ rust-version = "1.101.0"
 publish = false
 
 [workspace.dependencies]
+kalk-engine = { path = "crates/kalk-engine" }
 num-bigint = "0.4"
 num-rational = "0.4"
 num-traits = "0.2"

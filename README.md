@@ -2,11 +2,12 @@
 
 A simple calculator built with Rust and [Kirigami](https://develop.kde.org/frameworks/kirigami/), inspired by KDE's [Kalk](https://invent.kde.org/utilities/kalk) and [KCalc](https://invent.kde.org/utilities/kcalc).
 
-Early development: the maths engine exists, the user interface does not yet.
+Early development: the maths engine and typing behavior exist, the window does not yet.
 
 ## Layout
 
 - `crates/kalk-engine`: expression parser and exact arithmetic, with no Qt dependency
+- `crates/kalk-input`: what each key does to the text, cursor and live result, also without Qt
 
 ## Development
 
@@ -25,7 +26,7 @@ nix flake check -L     # formatting, clippy, tests, licences
 
 Nix only sees files known to git, so run `git add` on new files first.
 
-The engine has no Qt dependency, so `cargo test` also works without Nix.
+Neither crate depends on Qt, so `cargo test` also works without Nix.
 
 ## Licence
 

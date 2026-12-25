@@ -8,7 +8,7 @@
 
 use std::time::{Duration, Instant};
 
-use kalk_engine::{Error, evaluate};
+use kalk_engine::{Error, evaluate, evaluate_from};
 
 fn check(cases: &[(&str, &str)]) {
     for (expression, expected) in cases {
@@ -124,6 +124,22 @@ fn formatted_results_can_be_evaluated_again() {
     for expression in ["1e30+1e30", "-1/3", "1/3e20", "√2"] {
         let first = evaluate(expression).unwrap().to_string();
         assert_eq!(evaluate(&first).unwrap().to_string(), first);
+    }
+}
+
+#[test]
+fn continues_from_an_exact_value() {
+    for (start, shown, rest, expected) in [
+        ("1/3", "0.333", "×3", "1"),
+        ("0-4", "-4", "^2", "16"),
+        ("10", "10", "+50%", "15"),
+        ("8", "8", "-3", "5"),
+        ("8", "8", "", "8"),
+    ] {
+        let value = evaluate(start).unwrap();
+        let expression = format!("{shown}{rest}");
+        let result = evaluate_from(value, shown.len(), &expression).map(|value| value.to_string());
+        assert_eq!(result.as_deref(), Ok(expected), "{expression}");
     }
 }
 

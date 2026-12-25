@@ -21,3 +21,15 @@ pub use value::{DEFAULT_PRECISION, Value};
 pub fn evaluate(expression: &str) -> Result<Value, Error> {
     parser::parse(expression)
 }
+
+/// Evaluates an expression whose first `length` characters display `value`.
+///
+/// The value is used as it is, as if in brackets, whatever those characters
+/// say. This continues from an earlier result without its rounding.
+///
+/// # Errors
+///
+/// As for [`evaluate`].
+pub fn evaluate_from(value: Value, length: usize, expression: &str) -> Result<Value, Error> {
+    parser::parse_from(value, length, expression)
+}

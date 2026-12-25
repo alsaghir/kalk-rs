@@ -21,16 +21,23 @@ const MAX_DEPTH: usize = 100;
 const MAX_LITERAL_EXPONENT: usize = 10_000;
 
 pub fn parse(expression: &str) -> Result<Value, Error> {
-    let mut parser = Parser {
+    Parser {
         chars: expression.chars().collect(),
         position: 0,
         depth: 0,
-    };
-    let value = parser.sum()?;
-    match parser.peek() {
-        None => Ok(value),
-        Some(_) => Err(parser.unexpected()),
+        known: None,
     }
+    .run()
+}
+
+pub fn parse_from(value: Value, length: usize, expression: &str) -> Result<Value, Error> {
+    Parser {
+        chars: expression.chars().collect(),
+        position: length,
+        depth: 0,
+        known: Some(value),
+    }
+    .run()
 }
 
 fn normalize(character: char) -> char {
@@ -62,9 +69,19 @@ struct Parser {
     chars: Vec<char>,
     position: usize,
     depth: usize,
+    /// The first operand, when it is already calculated.
+    known: Option<Value>,
 }
 
 impl Parser {
+    fn run(mut self) -> Result<Value, Error> {
+        let value = self.sum()?;
+        match self.peek() {
+            None => Ok(value),
+            Some(_) => Err(self.unexpected()),
+        }
+    }
+
     /// The character at the current position, exactly as typed.
     fn current(&self) -> Option<char> {
         self.chars.get(self.position).copied()
@@ -162,7 +179,10 @@ impl Parser {
     }
 
     fn signed(&mut self) -> Result<Term, Error> {
-        if self.accept('+') {
+        if self.known.is_some() {
+            // What follows is an operator, not the sign of a first operand.
+            self.power()
+        } else if self.accept('+') {
             self.nested(Self::signed)
         } else if self.accept('-') {
             let term = self.nested(Self::signed)?;
@@ -196,6 +216,9 @@ impl Parser {
     }
 
     fn primary(&mut self) -> Result<Value, Error> {
+        if let Some(value) = self.known.take() {
+            return Ok(value);
+        }
         match self.peek() {
             Some('(') => {
                 self.position += 1;
