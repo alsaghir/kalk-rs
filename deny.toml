@@ -43,6 +43,12 @@ wildcards = "deny"
 # Workspace path dependencies have no version requirement; that is not a wildcard risk.
 allow-wildcard-paths = true
 
+# `wrappers` are the only crates allowed to depend on the banned one directly.
+deny = [
+    { crate = "cxx-qt", wrappers = ["cxx-qt-lib", "kalk-gui"], reason = "only the application uses Qt" },
+    { crate = "cxx-qt-lib", wrappers = ["kalk-gui"], reason = "only the application uses Qt" },
+]
+
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"

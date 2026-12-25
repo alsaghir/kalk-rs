@@ -9,3 +9,6 @@ result-*
 
 # editors
 /.idea/
+
+# QML language server settings with local paths, written by cxx-qt-build
+.qmlls.ini

@@ -2,12 +2,13 @@
 
 A simple calculator built with Rust and [Kirigami](https://develop.kde.org/frameworks/kirigami/), inspired by KDE's [Kalk](https://invent.kde.org/utilities/kalk) and [KCalc](https://invent.kde.org/utilities/kcalc).
 
-Early development: the maths engine and typing behavior exist, the window does not yet.
+Early development: the maths engine and typing behavior work, the window is still a bare text field.
 
 ## Layout
 
 - `crates/kalk-engine`: expression parser and exact arithmetic, with no Qt dependency
 - `crates/kalk-input`: what each key does to the text, cursor and live result, also without Qt
+- `crates/kalk-gui`: the application, a thin [CXX-Qt](https://github.com/KDAB/cxx-qt) bridge and the Kirigami window in QML
 
 ## Development
 
@@ -20,13 +21,14 @@ nix develop
 With [direnv](https://direnv.net/) and nix-direnv, run `direnv allow` once and the shell loads whenever you enter the directory. Put machine-specific settings, such as `CARGO_BUILD_JOBS`, in `.envrc.local`, which git ignores.
 
 ```sh
+cargo run              # open the calculator
 cargo test             # quick test run
 nix flake check -L     # formatting, clippy, tests, licences
 ```
 
 Nix only sees files known to git, so run `git add` on new files first.
 
-Neither crate depends on Qt, so `cargo test` also works without Nix.
+The application needs Qt and Kirigami, but the other crates do not: `cargo test -p kalk-engine -p kalk-input` also works without Nix.
 
 ## Licence
 

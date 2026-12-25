@@ -13,7 +13,14 @@ rust-version = "1.101.0"
 publish = false
 
 [workspace.dependencies]
+cxx = "1"
+cxx-qt = "0.10"
+cxx-qt-build = "0.10"
+cxx-qt-lib = "0.10"
+
 kalk-engine = { path = "crates/kalk-engine" }
+kalk-input = { path = "crates/kalk-input" }
+
 num-bigint = "0.4"
 num-rational = "0.4"
 num-traits = "0.2"
