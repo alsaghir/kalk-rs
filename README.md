@@ -20,6 +20,8 @@ nix develop
 
 With [direnv](https://direnv.net/) and nix-direnv, run `direnv allow` once and the shell loads whenever you enter the directory. Put machine-specific settings, such as `CARGO_BUILD_JOBS`, in `.envrc.local`, which git ignores.
 
+For RustRover and other IDEs, choose `.sdk/bin` as the Rust toolchain. Its `cargo` loads the development shell through direnv, so builds match the terminal.
+
 ```sh
 cargo run              # open the calculator
 cargo test             # quick test run

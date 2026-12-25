@@ -298,11 +298,25 @@
                 ln -s "${codelldb}/share/vscode/extensions/vadimcn.vscode-lldb/adapter/codelldb" "$out/bin/codelldb"
               '';
 
+              shellName = "${project.name}-devshell";
+
+              # IDEs run `.sdk/bin/cargo` without the shell's compiler and library
+              # paths, so load them through direnv when they are missing.
+              cargoInShell = pkgs.writeShellScriptBin "cargo" ''
+                if [ "''${DEV_SHELL:-}" != ${lib.escapeShellArg shellName} ]; then
+                  # nix-direnv needs `nix`, which an IDE's PATH may lack.
+                  export PATH="$PATH:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin"
+                  exec ${lib.getExe pkgs.direnv} exec "$PWD" ${rustToolchain}/bin/cargo "$@"
+                fi
+                exec ${rustToolchain}/bin/cargo "$@"
+              '';
+
               # Aggregate all dev/toolchain binaries into one store path so `.sdk/bin`
               # is atomically updated on shell entry with no stale symlinks.
               sdkBin = pkgs.buildEnv {
                 name = "${project.name}-sdk-bin";
                 paths = [
+                  (lib.hiPrio cargoInShell)
                   rustToolchain
                   pkgs.cargo-nextest
                   pkgs.nixfmt
@@ -357,7 +371,8 @@
             in
             craneLib.devShell {
               inherit checks;
-              name = "${project.name}-devshell";
+              name = shellName;
+              DEV_SHELL = shellName; # tells `cargoInShell` that the environment is loaded
               # Fortify needs optimisation; without this every debug C++ file warns.
               hardeningDisable = [ "fortify" ];
               packages = [ codelldbBin ] ++ project.extraDevPackages pkgs;
