@@ -1,0 +1,19 @@
+[package]
+name = "kalk-engine"
+description = "Expression parser and arithmetic for kalk-rs"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+readme.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+num-bigint.workspace = true
+num-rational.workspace = true
+num-traits.workspace = true
+thiserror.workspace = true

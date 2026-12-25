@@ -1,0 +1,68 @@
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/alsaghir/kalk-rs"
+readme = "README.md"
+rust-version = "1.101.0"
+# An application, not a library: no crate goes to crates.io.
+publish = false
+
+[workspace.dependencies]
+num-bigint = "0.4"
+num-rational = "0.4"
+num-traits = "0.2"
+thiserror = "2"
+
+[workspace.lints.rust]
+# `deny` (not `forbid`) so a narrowly scoped `#[allow(unsafe_code)]` with a SAFETY
+# comment stays possible where FFI is unavoidable.
+unsafe_code = "deny"
+# Lint set from the Microsoft Pragmatic Rust Guidelines (M-STATIC-VERIFICATION).
+ambiguous_negative_literals = "warn"
+missing_debug_implementations = "warn"
+missing_docs = "warn"
+redundant_imports = "warn"
+redundant_lifetimes = "warn"
+trivial_numeric_casts = "warn"
+unsafe_op_in_unsafe_fn = "warn"
+unused_lifetimes = "warn"
+
+[workspace.lints.clippy]
+# Groups first (priority -1) so individual lints below can override them.
+correctness = { level = "warn", priority = -1 }
+suspicious = { level = "warn", priority = -1 }
+complexity = { level = "warn", priority = -1 }
+perf = { level = "warn", priority = -1 }
+style = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+cargo = { level = "warn", priority = -1 }
+# Selected restriction lints.
+allow_attributes_without_reason = "warn"
+clone_on_ref_ptr = "warn"
+if_then_some_else_none = "warn"
+undocumented_unsafe_blocks = "warn"
+unused_result_ok = "warn"
+as_pointer_underscore = "warn"
+assertions_on_result_states = "warn"
+deref_by_slicing = "warn"
+disallowed_script_idents = "warn"
+empty_drop = "warn"
+empty_enum_variants_with_brackets = "warn"
+empty_structs_with_brackets = "warn"
+fn_to_numeric_cast_any = "warn"
+map_err_ignore = "warn"
+redundant_type_annotations = "warn"
+renamed_function_params = "warn"
+semicolon_outside_block = "warn"
+unnecessary_safety_comment = "warn"
+unnecessary_safety_doc = "warn"
+unneeded_field_pattern = "warn"
+too_long_first_doc_paragraph = "warn"
+# Duplicate versions come from third-party trees we cannot unify;
+# the duplicate policy belongs in cargo-deny instead.
+multiple_crate_versions = "allow"

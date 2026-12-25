@@ -1,0 +1,11 @@
+/target/
+
+# nix / direnv
+/.sdk/
+.direnv/
+.envrc.local
+result
+result-*
+
+# editors
+/.idea/
